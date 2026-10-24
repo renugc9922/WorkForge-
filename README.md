@@ -7,9 +7,8 @@ This repository currently contains the scaffold for the Owner/Management web app
 ## Prerequisites
 
 - Node.js 20.19+ or 22.12+
-- Java 21+
-- Maven 3.9+
-- MySQL 8+ (required in a future database phase)
+- Java 21 JDK (required for the backend)
+- PostgreSQL (needed for local persistence development)
 
 ## Run locally
 
@@ -17,16 +16,27 @@ Frontend:
 
 ```powershell
 cd frontend
-npm.cmd install
+npm.cmd ci
 npm.cmd run dev
 ```
+
+To create or refresh `frontend/package-lock.json` after changing dependencies, run `npm.cmd install`. Use `npm.cmd ci` for a clean install from the committed lockfile.
+
+Build the frontend with `npm.cmd run build`.
+
+Run frontend tests with `npm.cmd run test` after adding test files.
 
 Backend:
 
 ```powershell
 cd backend
-mvn spring-boot:run
+$env:JAVA_HOME = 'C:\Program Files\Java\jdk-21.0.12' # Example: set this to your local JDK 21 installation
+.\mvnw.cmd spring-boot:run
 ```
+
+The backend requires a Java 21 JDK. Set `JAVA_HOME` to your local JDK 21 installation before running the wrapper; the path above is an example. The checked-in Maven Wrapper pins Maven 3.9.16 and verifies its distribution checksum; the first run downloads Maven into the user's Maven cache.
+
+Database settings are read from environment variables. See `.env.example` for the local development variable names; Spring Boot does not load that file automatically, so set the values in your terminal or IDE run configuration.
 
 The frontend starts at the URL printed by Vite (normally `http://localhost:5173`). The backend is configured for `http://localhost:8080`.
 

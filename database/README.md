@@ -1,7 +1,7 @@
 # Database
 
-Reserved for future MySQL schema migrations and seed data. No schema or data is defined during the scaffolding phase.
+PostgreSQL is the selected database for local development. No schema, migrations, or seed data are defined yet. Do not point this scaffold at a production database.
 
-- `schema/` — future schema and migration scripts
-- `seed/` — future development seed data
+- Database connection settings use `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD`; see the root `.env.example` for names and local defaults. Spring Boot does not load `.env.example` directly.
+- Add migrations and seed data only after the data model is approved.
 
