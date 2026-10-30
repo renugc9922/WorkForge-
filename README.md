@@ -2,7 +2,7 @@
 
 WorkForge is an integrated workforce, production, and operations management system for manufacturing and workplace environments.
 
-This repository currently contains the scaffold for the Owner/Management web application only. Worker mobile applications, machine/PLC/IoT integration, authentication, business modules, and database schema design are intentionally out of scope for this phase.
+This repository contains the Owner/Management web application and an Employee Portal UI at `/employee/*`. The Employee Portal currently uses local demo data. Worker mobile applications, machine/PLC/IoT integration, authentication, backend functionality, and database schema design are intentionally out of scope for this phase.
 
 ## Prerequisites
 
@@ -42,9 +42,8 @@ The frontend starts at the URL printed by Vite (normally `http://localhost:5173`
 
 ## Repository layout
 
-- `frontend/` — React, TypeScript, Vite, and Tailwind CSS web application
+- `frontend/` — React, TypeScript, Vite, and Tailwind CSS web application for Management and Employee Portal interfaces
 - `backend/` — Spring Boot REST API foundation
 - `database/` — Reserved for future schema and seed scripts
 - `docs/` — Requirements, architecture, API, workflow, and UI documentation
 - `infrastructure/` — Reserved for Docker, Nginx, and deployment assets
-
