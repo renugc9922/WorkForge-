@@ -1,7 +1,6 @@
-import { AppRoutes } from "./routes/AppRoutes";
 
 function App() {
-  return <AppRoutes />;
+  return <div className="min-h-screen bg-slate-50" />
 }
 
-export default App;
+export default App
