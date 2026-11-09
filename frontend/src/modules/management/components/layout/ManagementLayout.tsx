@@ -5,9 +5,10 @@ import { ManagementTopbar } from "./ManagementTopbar";
 type ManagementLayoutProps = {
   children: ReactNode;
   pageContent?: Partial<Record<string, ReactNode>>;
+  allowedItems?: Set<string>;
 };
 
-export function ManagementLayout({ children, pageContent }: ManagementLayoutProps) {
+export function ManagementLayout({ children, pageContent, allowedItems }: ManagementLayoutProps) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [activeItem, setActiveItem] = useState("Dashboard");
@@ -42,7 +43,9 @@ export function ManagementLayout({ children, pageContent }: ManagementLayoutProp
           pageTitle={activeItem}
         />
         <main className="mx-auto w-full max-w-[1600px] p-4 sm:p-6 lg:p-8">
-          {pageContent?.[activeItem] ?? children}
+          {!allowedItems || allowedItems.has(activeItem)
+            ? pageContent?.[activeItem] ?? children
+            : children}
         </main>
       </div>
     </div>

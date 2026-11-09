@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useAuth } from "../../../../auth/auth";
 
 export type ManagementNavigationItem = {
   label: string;
@@ -144,6 +145,13 @@ export function ManagementSidebar({
   onSelect,
   onToggleCollapsed,
 }: ManagementSidebarProps) {
+  const { user } = useAuth();
+  const initials = user?.name
+    ?.split(" ")
+    .map((part) => part[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase() ?? "WF";
   return (
     <aside
       aria-label="Management navigation"
@@ -220,12 +228,12 @@ export function ManagementSidebar({
           }`}
         >
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-amber-100 text-xs font-bold text-amber-800">
-            AR
+            {initials}
           </div>
           {!isCollapsed && (
             <div className="hidden min-w-0 lg:block">
-              <p className="truncate text-xs font-semibold text-slate-800">Alex Richardson</p>
-              <p className="truncate text-[11px] text-slate-500">Operations Manager</p>
+              <p className="truncate text-xs font-semibold text-slate-800">{user?.name ?? "WorkForge user"}</p>
+              <p className="truncate text-[11px] text-slate-500">{user?.designation ?? "Management user"}</p>
             </div>
           )}
         </div>

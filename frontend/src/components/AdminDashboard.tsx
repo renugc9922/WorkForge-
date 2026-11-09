@@ -1,5 +1,6 @@
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { useAuth, roleLabel, type Role, type ManagementPermission } from '../auth/auth'
+import '../admin.css'
 
 type Employee = { id: string; name: string; email: string; departmentType: string; designation: string; status: 'Active' | 'Inactive'; joiningDate: string }
 type Performance = { employeeId: string; onTimeAttendance: number; workingDays: number; onTimeTasks: number; totalTasks: number; efficiency: number; approvedLeaves: number; unapprovedLeaves: number; rejectedTasks: number; qualityScore: number }
@@ -97,7 +98,7 @@ export default function AdminDashboard() {
   const [showAccountForm, setShowAccountForm] = useState(false)
   const [showEmployeeForm, setShowEmployeeForm] = useState(false)
   const [accountForm, setAccountForm] = useState({ name: '', email: '', password: '', role: 'EMPLOYEE' as Role, permissions: [] as ManagementPermission[] })
-  const [performance, setPerformance] = useState<Performance[]>(() => { try { const saved = localStorage.getItem('wf-admin-performance'); return saved ? JSON.parse(saved) as Performance[] : initialPerformance } catch { return initialPerformance } })
+  const [performance] = useState<Performance[]>(() => { try { const saved = localStorage.getItem('wf-admin-performance'); return saved ? JSON.parse(saved) as Performance[] : initialPerformance } catch { return initialPerformance } })
   const [selectedEmployee, setSelectedEmployee] = useState<Employee | null>(null)
   const [performancePeriod, setPerformancePeriod] = useState('Monthly')
   const [employeeForm, setEmployeeForm] = useState({ name: '', email: '', departmentType: 'Employee', designation: designationsByType.Employee[0] })

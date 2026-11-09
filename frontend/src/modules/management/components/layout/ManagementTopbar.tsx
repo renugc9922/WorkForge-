@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useNavigate } from "react-router";
+import { useAuth } from "../../../../auth/auth";
 import { ManagementIcon } from "./ManagementSidebar";
 
 type ManagementTopbarProps = {
@@ -8,6 +10,14 @@ type ManagementTopbarProps = {
 
 export function ManagementTopbar({ pageTitle, onMenuClick }: ManagementTopbarProps) {
   const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const { logout, user } = useAuth();
+  const navigate = useNavigate();
+  const initials = user?.name
+    ?.split(" ")
+    .map((part) => part[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase() ?? "WF";
 
   return (
     <header className="sticky top-0 z-30 flex h-20 items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:px-6 lg:px-8">
@@ -51,7 +61,7 @@ export function ManagementTopbar({ pageTitle, onMenuClick }: ManagementTopbarPro
             type="button"
           >
             <div className="flex h-9 w-9 items-center justify-center rounded-full bg-amber-100 text-xs font-bold text-amber-800">
-              AR
+              {initials}
             </div>
             <span className="text-slate-400">
               <ManagementIcon name="chevronDown" size={15} />
@@ -70,11 +80,14 @@ export function ManagementTopbar({ pageTitle, onMenuClick }: ManagementTopbarPro
                 type="button"
               >
                 <ManagementIcon name="profile" size={17} />
-                Profile
+                {user?.name ?? "Profile"}
               </button>
               <button
                 className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-slate-700 hover:bg-slate-50"
-                onClick={() => setIsProfileOpen(false)}
+                onClick={() => {
+                  logout();
+                  navigate("/login", { replace: true });
+                }}
                 role="menuitem"
                 type="button"
               >

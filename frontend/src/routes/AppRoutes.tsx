@@ -1,18 +1,17 @@
-import {
-  Navigate,
-  Route,
-  Routes,
-  useOutletContext,
-} from "react-router";
-
-import { PlaceholderPage } from "../components/PlaceholderPage";
-import {
-  AppLayout,
-  iconForPage,
-  type AppLayoutContext,
-} from "../layouts/AppLayout";
+import { Navigate, Route, Routes, useLocation } from "react-router";
+import type { ReactNode } from "react";
+import { useAuth, type Role } from "../auth/auth";
+import type { ManagementPermission } from "../auth/auth";
+import AdminDashboard from "../components/AdminDashboard";
+import { ManagementLayout } from "../modules/management/components/layout/ManagementLayout";
+import { ManagementDashboard } from "../modules/management/pages/Dashboard/ManagementDashboard";
+import { EmployeeCoordinationPage } from "../modules/management/pages/Employees/EmployeeCoordinationPage";
+import { AttendancePage } from "../modules/management/pages/Attendance/AttendancePage";
+import CustomersPage from "../modules/management/pages/Customers/CustomersPage";
+import { PayrollPage } from "../modules/management/pages/Payroll/PayrollPage";
+import { WorkOrdersPage } from "../modules/management/pages/WorkOrders/WorkOrdersPage";
+import { LoginPage } from "../pages/LoginPage";
 import { EmployeeLayout } from "../layouts/EmployeeLayout";
-import { DashboardPage } from "../pages/DashboardPage";
 import {
   EmployeeDashboard,
   MyTasks,
@@ -24,67 +23,100 @@ import {
   WorkHistory,
 } from "../pages/employee/EmployeePages";
 
-function DashboardRoute() {
-  const { filteredOrders, totalOrders, search, onNavigate } =
-    useOutletContext<AppLayoutContext>();
+const roleDestinations: Record<Role, string> = {
+  ADMIN: "/admin/dashboard",
+  MANAGEMENT: "/management",
+  EMPLOYEE: "/employee/dashboard",
+};
+
+function RoleRoute({ role, children }: { role: Role; children: ReactNode }) {
+  const { user } = useAuth();
+  const location = useLocation();
+
+  if (!user) {
+    return <Navigate replace state={{ from: location.pathname }} to="/login" />;
+  }
+  if (user.role !== role) {
+    return <Navigate replace to={roleDestinations[user.role]} />;
+  }
+  return children;
+}
+
+function ManagementModule() {
+  const { user } = useAuth();
+  const permissions = new Set<ManagementPermission>(user?.permissions ?? []);
+  const allowedItems = new Set([
+    "Dashboard",
+    ...(permissions.has("task_progress") || permissions.has("production_quality")
+      ? ["Work Orders"]
+      : []),
+    ...(permissions.has("employee_profile") ? ["Employee Coordination"] : []),
+    ...(permissions.has("attendance") ? ["Attendance"] : []),
+    "Customers",
+    "Payroll",
+  ]);
 
   return (
-    <DashboardPage
-      filteredOrders={filteredOrders}
-      totalOrders={totalOrders}
-      search={search}
-      onNavigate={onNavigate}
-    />
+    <ManagementLayout
+      allowedItems={allowedItems}
+      pageContent={{
+        "Work Orders": <WorkOrdersPage />,
+        "Employee Coordination": <EmployeeCoordinationPage />,
+        Attendance: <AttendancePage />,
+        Payroll: <PayrollPage />,
+        Customers: <CustomersPage />,
+      }}
+    >
+      <ManagementDashboard />
+    </ManagementLayout>
   );
 }
 
-function PlaceholderRoute({ page }: { page: string }) {
-  const { onNavigate } = useOutletContext<AppLayoutContext>();
-
-  return (
-    <PlaceholderPage
-      activePage={page}
-      icon={iconForPage(page)}
-      onBack={() => onNavigate("Dashboard")}
-    />
-  );
+function HomeRedirect() {
+  const { user } = useAuth();
+  return <Navigate replace to={user ? roleDestinations[user.role] : "/login"} />;
 }
 
 export function AppRoutes() {
   return (
     <Routes>
-      {/* Management application */}
-      <Route element={<AppLayout />}>
-        <Route index element={<Navigate to="/dashboard" replace />} />
-        <Route path="dashboard" element={<DashboardRoute />} />
-        <Route path="employees" element={<PlaceholderRoute page="Employees" />} />
-        <Route path="departments" element={<PlaceholderRoute page="Departments" />} />
-        <Route path="customers" element={<PlaceholderRoute page="Customers" />} />
-        <Route path="work-orders" element={<PlaceholderRoute page="Work orders" />} />
-        <Route path="tasks" element={<PlaceholderRoute page="Tasks" />} />
-        <Route path="attendance" element={<PlaceholderRoute page="Attendance" />} />
-        <Route path="payroll" element={<PlaceholderRoute page="Payroll" />} />
-        <Route path="reports" element={<PlaceholderRoute page="Reports" />} />
-        <Route path="settings" element={<PlaceholderRoute page="Settings" />} />
-        <Route path="help" element={<PlaceholderRoute page="Help & support" />} />
-        <Route path="profile" element={<PlaceholderRoute page="Profile" />} />
+      <Route element={<LoginPage />} path="/login" />
+      <Route
+        element={
+          <RoleRoute role="ADMIN">
+            <AdminDashboard />
+          </RoleRoute>
+        }
+        path="/admin/dashboard"
+      />
+      <Route
+        element={
+          <RoleRoute role="MANAGEMENT">
+            <ManagementModule />
+          </RoleRoute>
+        }
+        path="/management"
+      />
+      <Route
+        element={
+          <RoleRoute role="EMPLOYEE">
+            <EmployeeLayout />
+          </RoleRoute>
+        }
+        path="/employee"
+      >
+        <Route element={<Navigate replace to="dashboard" />} index />
+        <Route element={<EmployeeDashboard />} path="dashboard" />
+        <Route element={<MyTasks />} path="tasks" />
+        <Route element={<MyAttendance />} path="attendance" />
+        <Route element={<ApplyLeave />} path="leave" />
+        <Route element={<MySalary />} path="salary" />
+        <Route element={<MyProfile />} path="profile" />
+        <Route element={<Notifications />} path="notifications" />
+        <Route element={<WorkHistory />} path="history" />
       </Route>
-
-      {/* Employee application */}
-      <Route path="employee" element={<EmployeeLayout />}>
-        <Route index element={<Navigate to="dashboard" replace />} />
-        <Route path="dashboard" element={<EmployeeDashboard />} />
-        <Route path="tasks" element={<MyTasks />} />
-        <Route path="attendance" element={<MyAttendance />} />
-        <Route path="leave" element={<ApplyLeave />} />
-        <Route path="salary" element={<MySalary />} />
-        <Route path="profile" element={<MyProfile />} />
-        <Route path="notifications" element={<Notifications />} />
-        <Route path="history" element={<WorkHistory />} />
-      </Route>
-
-      <Route path="*" element={<Navigate to="/dashboard" replace />} />
+      <Route element={<HomeRedirect />} path="/" />
+      <Route element={<HomeRedirect />} path="*" />
     </Routes>
   );
-
 }
