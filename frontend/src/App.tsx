@@ -1,6 +1,16 @@
+
+import { ManagementDataProvider } from "./modules/management/state/ManagementDataContext";
+import { AuthProvider } from "./auth/auth";
+import { AppRoutes } from "./routes/AppRoutes";
+
 function App() {
-  return <div className="min-h-screen bg-slate-50" />
+  return (
+    <AuthProvider>
+      <ManagementDataProvider>
+        <AppRoutes />
+      </ManagementDataProvider>
+    </AuthProvider>
+  );
 }
 
 export default App
-
